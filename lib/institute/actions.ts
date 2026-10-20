@@ -13,6 +13,7 @@ import { sendEmail } from "@/lib/email/brevo";
 import { memberWelcomeEmail } from "@/lib/email/templates";
 import { deleteObject, putObject } from "@/lib/files/storage";
 import { BD_MOBILE, localMobile, toAsciiDigits } from "./rules";
+import { CLASS_PRESETS } from "./presets";
 import type { Gender, Shift, StudentStatus } from "./queries";
 
 export type ActionResult = { ok: true; id?: string; message?: string } | { ok: false; error: string; field?: string };
@@ -360,4 +361,26 @@ export async function removeStaff(memberId: string): Promise<ActionResult> {
   await db.delete(instituteMembers).where(eq(instituteMembers.id, memberId));
   refresh("/dashboard/staff");
   return { ok: true };
+}
+
+/** Adds a madrasah preset's classes (skipping names the institute already has), each with a first section. */
+export async function addPresetClasses(presetKey: string): Promise<ActionResult> {
+  const me = await assertInstituteMember("institute:settings");
+  if (!me) return NO_PERMISSION;
+  const preset = CLASS_PRESETS.find((p) => p.key === presetKey);
+  if (!preset) return { ok: false, error: "Unknown class list." };
+  const instituteId = me.active.instituteId;
+
+  const existing = await db.select({ name: classes.name, sortOrder: classes.sortOrder }).from(classes).where(eq(classes.instituteId, instituteId));
+  const have = new Set(existing.map((c) => c.name.toLowerCase()));
+  let next = existing.reduce((m, c) => Math.max(m, c.sortOrder), -1) + 1;
+  let added = 0;
+  for (const c of preset.classes) {
+    if (have.has(c.name.toLowerCase())) continue;
+    const [row] = await db.insert(classes).values({ instituteId, name: c.name, nameBn: c.nameBn, sortOrder: next++ }).returning({ id: classes.id });
+    await db.insert(sections).values({ instituteId, classId: row.id, name: "A", shift: "day" });
+    added++;
+  }
+  refresh("/dashboard/classes");
+  return added ? { ok: true, message: `${added} classes added.` } : { ok: false, error: "These classes already exist." };
 }

@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Panel } from "@/components/super-admin/ui";
 import { CONTROL, FieldLabel, FormError, SHIFT_LABELS } from "@/components/dashboard/form-bits";
-import { deleteClass, deleteSection, moveClass, saveClass, saveSection, type ActionResult } from "@/lib/institute/actions";
+import { addPresetClasses, deleteClass, deleteSection, moveClass, saveClass, saveSection, type ActionResult } from "@/lib/institute/actions";
 import type { ClassView, SectionView, Shift } from "@/lib/institute/queries";
 import { cn } from "@/lib/utils";
 
@@ -275,10 +275,11 @@ export function NewClassButton() {
   );
 }
 
-export function ClassesBoard({ classes }: { classes: ClassView[] }) {
+export function ClassesBoard({ classes, presets = [] }: { classes: ClassView[]; presets?: { key: string; title: string; count: number }[] }) {
   const [editing, setEditing] = React.useState<ClassView | null>(null);
   const [section, setSection] = React.useState<{ cls: ClassView; section?: SectionView } | null>(null);
   const [error, setError] = React.useState<string>();
+  const [presetPending, runPreset] = useRun(setError);
 
   if (classes.length === 0) {
     return (
@@ -287,6 +288,12 @@ export function ClassesBoard({ classes }: { classes: ClassView[] }) {
           <School className="size-8 text-muted-foreground" />
           <p className="font-bold">No classes yet</p>
           <p className="max-w-sm text-sm text-muted-foreground">Add each class your institute teaches, from the youngest up. You can rename and reorder them any time.</p>
+          <FormError>{error}</FormError>
+          {presets.map((p) => (
+            <Button key={p.key} variant="outline" className="rounded-xl" disabled={presetPending} onClick={() => runPreset(() => addPresetClasses(p.key))}>
+              Add {p.title} ({p.count} classes)
+            </Button>
+          ))}
         </div>
       </Panel>
     );
