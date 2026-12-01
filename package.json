@@ -15,7 +15,9 @@
     "email:setup": "tsx scripts/setup-email-provider.ts",
     "kb:embed": "tsx --conditions react-server scripts/kb-embed.mts",
     "kb:search": "tsx --conditions react-server scripts/kb-search.mts",
-    "kb:eval": "tsx --conditions react-server scripts/kb-eval.mts"
+    "kb:eval": "tsx --conditions react-server scripts/kb-eval.mts",
+    "test": "node --conditions=react-server --import tsx --test \"lib/**/*.test.ts\"",
+    "test:coverage": "node --conditions=react-server --import tsx --test --experimental-test-coverage --test-coverage-include=\"lib/**/*.ts\" --test-coverage-exclude=\"lib/**/*.test.ts\" \"lib/**/*.test.ts\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",
