@@ -14,7 +14,7 @@ solves and the alternative that was rejected.
 
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
 
     class SmsProvider {
         <<interface>>
@@ -43,7 +43,7 @@ classDiagram
     }
     class createInstituteSmsSender {
         <<factory function>>
-        +call(deps: SmsSenderDeps) sendInstituteSms
+        +call(deps) sendInstituteSms
     }
     class sendInstituteSms {
         <<facade>>
@@ -66,7 +66,7 @@ classDiagram
 
     class ClaudeGateway {
         <<facade + singleton>>
-        -client: Anthropic | null
+        -client: Anthropic or null
         +claude() Anthropic
         +costBdt(model, usage) number
     }
