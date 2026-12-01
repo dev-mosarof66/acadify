@@ -55,13 +55,20 @@ jobs:
 
       - run: npm ci
 
-      - name: Build the app
-        run: npm run build
-
+      # A production build pre-renders pages that query the database (for example /admin/plans), and CI has
+      # no database, so the smoke test runs against the dev server. The dev server can stop once on its first
+      # start to show an upgrade notice, hence the single retry.
       - name: Start the app
         run: |
-          npm run start -- --port 3100 &
-          npx --yes wait-on http-get://localhost:3100/login --timeout 120000
+          (npm run dev -- --port 3100 > dev.log 2>&1 || npm run dev -- --port 3100 >> dev.log 2>&1) &
+          npx --yes wait-on http-get://localhost:3100/login --timeout 180000
+
+      # The dev server compiles each page on first request; visit them once so the browser test is not slow.
+      - name: Warm up the pages
+        run: |
+          for path in /login /privacy /dashboard /admin; do
+            curl -s -o /dev/null --max-time 120 "http://localhost:3100$path" || true
+          done
 
       # Chrome is preinstalled on GitHub's Ubuntu runners; Selenium Manager fetches the matching driver.
       - name: Run the Selenium tests
