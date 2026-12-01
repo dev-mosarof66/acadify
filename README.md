@@ -1,4 +1,8 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Acadify
+
+[![CI](https://github.com/dev-mosarof66/acadify/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-mosarof66/acadify/actions/workflows/ci.yml)
+
+Run the checks locally: `npm test` (unit), `npm run test:coverage`, `npm run test:e2e` (Selenium, needs the app running).
 
 ## Getting Started
 
