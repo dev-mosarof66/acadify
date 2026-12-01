@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 
-import { createInstituteSmsSender, type SmsSenderDeps } from "./sender";
+import { createInstituteSmsSender, type SmsLogEntry, type SmsSenderDeps } from "./sender";
 import type { SmsProvider, SmsSendResult } from "./provider";
 
 /*
@@ -14,15 +14,15 @@ const GOOD = "01712345678"; // normalises to 8801712345678
 
 function setup(opts: { credit?: number | null; provider?: SmsProvider | null; sendResults?: SmsSendResult[] } = {}) {
   const results = [...(opts.sendResults ?? [])];
-  const send = mock.fn(async (): Promise<SmsSendResult> => results.shift() ?? { ok: true, providerMessageId: "m-1" });
+  const send = mock.fn(async (_to: string, _body: string, _senderId: string): Promise<SmsSendResult> => results.shift() ?? { ok: true, providerMessageId: "m-1" });
   const provider: SmsProvider | null = opts.provider === undefined ? { label: "FakeGateway", send } : opts.provider;
 
   const deps = {
     getProvider: mock.fn(() => provider),
-    getCreditBalance: mock.fn(async () => (opts.credit === undefined ? 100 : opts.credit)),
+    getCreditBalance: mock.fn(async (_instituteId: string) => (opts.credit === undefined ? 100 : opts.credit)),
     getSettings: mock.fn(async () => ({ smsSenderId: "ACADIFY", smsRatePoisha: 35 })),
-    logMessage: mock.fn(async () => {}),
-    debitCredit: mock.fn(async () => {}),
+    logMessage: mock.fn(async (_entry: SmsLogEntry) => {}),
+    debitCredit: mock.fn(async (_instituteId: string, _segments: number) => {}),
     normalizeNumber: (raw: string) => {
       const d = raw.replace(/\D/g, "");
       return /^01[3-9]\d{8}$/.test(d) ? `88${d}` : "";
