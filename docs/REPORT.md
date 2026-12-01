@@ -25,8 +25,7 @@ platform administration console.
 **Technology:** Next.js (App Router) and React, Tailwind, Drizzle ORM on Neon Postgres, Neon Auth, the Claude API.
 
 **What is complete and what is not** is stated plainly in section 10. In short, the engineering practices and tests are
-in place and passing locally, while the pull-request review history and a first green GitHub Actions run still depend on
-GitHub, and the learning log and essay are drafted from what happened and need the author to confirm them as their own.
+in place and passing locally, while GitHub Actions now runs on the pull requests (green on its second run), no person has yet reviewed them, and the learning log and essay are drafted from what happened and need the author to confirm them as their own.
 
 ---
 
@@ -309,9 +308,13 @@ Weakest files that are reported: `lib/kb/index-store.ts` (49 % of lines, file-sy
 ### 6.7 Continuous integration
 
 `.github/workflows/ci.yml` defines two jobs on every push to `main` and every pull request: unit tests with a coverage
-table on the run summary, then, if they pass, a production build with dummy environment values plus the Selenium suite.
-**The workflow has not yet run on GitHub**, and the build step has not been run locally, so the first run may fail and
-need a fix.
+table on the run summary, then, if they pass, the Selenium suite against the dev server.
+
+**History of the first runs on GitHub (pull request #6).** The first run failed: the unit job passed, but the second job
+stopped at "Build the app", because `next build` pre-renders pages such as `/admin/plans` that query the database and CI
+has no database (the fetch to the placeholder database timed out). The job was changed to start the dev server instead,
+with one retry for its first-start notice and a warm-up visit to each page (commit `5e77109`). The second run passed:
+unit tests 43 s, Selenium 1 min 20 s. Both runs are shown in appendix C.
 
 ---
 
@@ -366,16 +369,18 @@ keeping README edits in separate sections would avoid it.
 
 ### 7.4 Pull requests
 
-_Not yet done._ The branches are on GitHub but no pull requests have been opened. The brief needs at least one accepted
-pull request and one rejected or revised one. Open them, get a review, push a fix commit in response, and record the
-links and comments here.
+The brief needs at least one accepted pull request and one rejected or revised one.
 
-| PR | Link | Reviewer comment | What I changed | Outcome |
-|---|---|---|---|---|
-| `feature/test-infrastructure` | _(add)_ | _(add)_ | _(add)_ | _(add)_ |
-| `feature/sms-sender-tdd` | _(add)_ | _(add)_ | _(add)_ | _(add)_ |
+| PR | Link | State | What happened |
+|---|---|---|---|
+| #1, #2 | github.com/dev-mosarof66/acadify/pull/1 and /2 | **Merged** (earlier work) | Knowledge-base dashboard, merged into `main`: the accepted pull requests. |
+| #4 `feature/test-infrastructure` | github.com/dev-mosarof66/acadify/pull/4 | Open | Tests and scripts only, against `feature/knowledge-base-dashboard`. |
+| #5 `feature/sms-sender-tdd` | github.com/dev-mosarof66/acadify/pull/5 | Open | Test-first SMS sending. The description asks the reviewer to check one behaviour (`getCreditBalance` returning `null`, not `0`). No human review yet. |
+| #6 `ci/github-actions` | github.com/dev-mosarof66/acadify/pull/6 | Open | **Revised after a failing CI run**: the first run failed in the build step, the fix was pushed as `5e77109`, the second run passed. |
 
-_(Insert screenshots of the PR list, a PR conversation with a review, and the Actions run.)_
+**What is and is not evidence.** The merged #1 and #2 are accepted pull requests. #6 shows a real revision driven by CI
+feedback. No person has yet reviewed #4, #5 or #6, so there is no human review comment to quote; a classmate or
+instructor commenting on #5 would supply one. Nothing has been merged since the lab work began.
 
 ---
 
@@ -431,11 +436,11 @@ the viva and the use is stated.
 | Design patterns, UML | Done |
 | Unit tests, TDD, mocks | Done: 115 passing; TDD shown for one module only |
 | Coverage | Reported, but covers only files the tests load; fees, server actions and screens are untested |
-| Selenium | Done locally (5 of 5); not run in CI |
-| CI | Written, **not yet run on GitHub**; the build step is untested |
+| Selenium | 5 of 5 locally; passes in GitHub Actions on the second run |
+| CI | Runs on pull requests; first run failed at the build step, fixed, second run green (both jobs) |
 | Feature branches, meaningful commits, README | Done |
 | Merge conflict with resolution | Done (real, documented) |
-| Pull requests (one accepted, one rejected or revised) | **Not done**; needs GitHub |
+| Pull requests (one accepted, one rejected or revised) | #1 and #2 merged earlier; #4, #5, #6 open; #6 revised after CI failed; no human review yet |
 | New self-taught tool | Section 8, drafted for AI-assisted development; the author must confirm it |
 | Learning log and reflection essay | Written (section 12 and `06-learning-log.md`) as drafts from real events; the author must read, edit and own them |
 | Next.js version | The app is on 16.4.0, which a security notice flagged; a separate `chore/next-16.4.6-security` branch exists and has not been merged |
@@ -484,13 +489,12 @@ renderings of the actual command output, not edited text.
 ![git graph](screenshots/03-git-graph.png)
 
 **C.4 GitHub commits.** The `ci/github-actions` branch on GitHub. The red cross on the two newest commits is a
-**Vercel preview deployment** that failed, not GitHub Actions; the Actions workflow only runs on pull requests and
-pushes to `main`, so it has not run yet.
+**Vercel preview deployment** that failed, not GitHub Actions. (Actions runs on pull requests and is shown in C.9.)
 
 ![GitHub commits page](screenshots/04-github-commits.png)
 
-**C.5 GitHub branches.** The four lab branches are on `origin`. No pull request exists for them yet; the one pull
-request shown on the right (#3) is the earlier security-update branch.
+**C.5 GitHub branches.** The four lab branches are on `origin`. The pull request shown on the right (#3) is the earlier
+security-update branch; the pull requests for these branches were opened afterwards (C.9).
 
 ![GitHub branches page](screenshots/05-github-branches.png)
 
@@ -506,9 +510,29 @@ request shown on the right (#3) is the earlier security-update branch.
 
 ![selenium output](screenshots/08-selenium.png)
 
+**C.9 Pull requests.** The three pull requests for the lab work, and the list of all pull requests.
+
+![PR list](screenshots/11-github-pr-list.png)
+
+![PR 4](screenshots/09-github-pr4.png)
+
+![PR 5, test-first SMS sending](screenshots/09-github-pr5.png)
+
+![PR 6, CI and docs](screenshots/09-github-pr6.png)
+
+**C.10 GitHub Actions.** The list of runs, the first run (failed at the build step) and the second run (both jobs
+green) after the fix.
+
+![Actions list](screenshots/10-github-actions-list.png)
+
+![Actions first run, failed](screenshots/10-github-actions-failed-run.png)
+
+![Actions second run, green](screenshots/10-github-actions-green-run.png)
+
 **Not included, and why.** Screenshots of the attendance, fees and exam screens need a signed-in session and a real
-database, and the lab setup uses placeholder credentials, so they were not captured. Screenshots of a pull request
-with a review and of a green GitHub Actions run cannot exist until the pull requests are opened. Add them when they do.
+database, and the lab setup uses placeholder credentials, so they were not captured. There is also no screenshot of a
+human review comment, because no person has reviewed the pull requests yet. The red cross from Vercel on the pushed
+branches is a separate deployment check that fails and is not part of the lab CI.
 
 ---
 
@@ -551,8 +575,9 @@ number.
 and the document outlines, and it was good at reading error output. It was unreliable on details of tools I had not
 checked: its first test command used a directory argument that Node did not accept, a coverage option that appeared to
 work but reported nothing, and two statements in my drafts that the code did not support. Running everything and
-reading the real output was a better teacher than any explanation. The honest limit of my evaluation is that the CI
-workflow has not yet run on GitHub, so I cannot claim it works.
+reading the real output was a better teacher than any explanation. The CI workflow is a good example of the limit of local
+checks: everything passed on my machine, then the first GitHub run failed because a production build needs a database,
+and I had to change the job to use the dev server.
 
 **Next skill.** The gap this project exposed is that my tests stop at the database boundary. The next thing I will learn
 is integration testing against a throwaway database branch, so the fee and attendance queries can be tested for real

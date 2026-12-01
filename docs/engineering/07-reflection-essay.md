@@ -45,8 +45,9 @@ number.
 and the document outlines, and it was good at reading error output. It was unreliable on details of tools I had not
 checked: its first test command used a directory argument that Node did not accept, a coverage option that appeared to
 work but reported nothing, and two statements in my drafts that the code did not support. Running everything and
-reading the real output was a better teacher than any explanation. The honest limit of my evaluation is that the CI
-workflow has not yet run on GitHub, so I cannot claim it works.
+reading the real output was a better teacher than any explanation. The CI workflow is a good example of the limit of local
+checks: everything passed on my machine, then the first GitHub run failed because a production build needs a database,
+and I had to change the job to use the dev server.
 
 **Next skill.** The gap this project exposed is that my tests stop at the database boundary. The next thing I will learn
 is integration testing against a throwaway database branch, so the fee and attendance queries can be tested for real

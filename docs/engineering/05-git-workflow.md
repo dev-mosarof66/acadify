@@ -35,7 +35,7 @@ so the PRs should target whichever branch the maintainer treats as the integrati
 |---|---|---|
 | `feature/test-infrastructure` | Accepted | Adds tests and scripts only; no production code changes. |
 | `feature/sms-sender-tdd` | **Revise, then accept** | Changes how money-related code is wired, so the reviewer should ask for the `getCreditBalance` change to be explained (see below) before approving. |
-| `ci/github-actions` | Accepted once the first run is green | The workflow has not yet run on GitHub. |
+| `ci/github-actions` | Accepted once CI is green | Its first CI run failed at the build step and was fixed in `5e77109`; the second run is green. |
 | `docs/engineering-docs` | Accepted | Documentation only. |
 
 The brief needs at least one pull request that was accepted and one that was rejected or revised. A **revised** one is

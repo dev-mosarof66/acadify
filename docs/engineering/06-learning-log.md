@@ -46,7 +46,7 @@
 
 - **AI assistant.** Fast at structure (CI file, Selenium test, document outlines) and at reading error output. Wrong or unverified on details: a test command with a directory argument that Node rejected, a coverage option that seemed to work but printed nothing, and two document statements the code did not support. Every one of those was caught by running the command or checking the code.
 - **Real tool output.** The most reliable resource. The empty coverage table, the type errors in my mocks and the corrupted install each taught more than any explanation.
-- **Limit of this evaluation.** I did not compare against GitHub Copilot hands-on, and the CI workflow has not run on GitHub yet, so I cannot judge it.
+- **Limit of this evaluation.** I did not compare against GitHub Copilot hands-on, and I did not get a human code review on the pull requests before submitting.
 
 ## What I would do differently
 
