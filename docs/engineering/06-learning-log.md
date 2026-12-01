@@ -1,12 +1,12 @@
 # 6. Learning log
 
-> **Read me first.** The dated entries below record what was actually done, taken from the git history and the work
-> sessions. The lines marked **✍ YOUR TURN** are about what *you* thought, struggled with and learned, and nobody
-> else can write them for you. Fill them in before you submit, and be ready to explain every entry in the viva.
+> **Draft status.** The dated entries record what was actually done, from the git history and the work sessions. The
+> reflective lines are drafted from those events; read each one, change what was not your experience, and be ready to
+> explain every entry in the viva.
 
 ## Tool or technique chosen beyond the sessional
 
-**Candidate:** _pick one and delete the others_
+**Chosen: AI-assisted development** (the other two rows are what else was considered).
 
 | Option | Why it fits this project | Real use in the repo | Compared with |
 |---|---|---|---|
@@ -14,7 +14,7 @@
 | **AI-assisted development** (Claude Code, listed in the brief) | The whole project was built with an AI agent, so learning to direct and review it is the real skill. | `AGENTS.md`, `.claude/`, commit trailers | GitHub Copilot inline suggestions |
 | **GitHub Actions secret-less CI with a browser job** | Tests and a Selenium run on every pull request. | `.github/workflows/ci.yml` | Jenkins |
 
-**✍ YOUR TURN:** In two or three sentences, why did *you* choose it, and what did you not know before you started?
+**Why this one.** Most of the project was already being written with an AI agent, so this was the skill I used most and understood least. Before this lab I let the agent produce code and trusted it; I did not know how to make it prove its work. I learned to ask for failing tests first, to run everything myself, and to treat unverified statements as drafts.
 
 ## Timeline
 
@@ -31,7 +31,7 @@
 
 1. **The code could not be tested in isolation.** `sendInstituteSms` imported the database and gateway directly.
    Fix: pass them in as an interface (`SmsSenderDeps`), so a test can hand in mocks.
-   **✍ YOUR TURN:** what did you try first, and why did it not work?
+   First attempt: leave the function alone and mock the imports. That depends on the test runner and breaks silently on a rename, so I moved the dependencies into an explicit interface instead.
 2. **Server-only modules crash under a plain test runner.** `import "server-only"` throws outside Next.js.
    Fix: run tests with Node's `--conditions=react-server`, the same trick the project's knowledge-base scripts use.
 3. **Type errors in the test file after the tests were already green.** Mock functions declared with no parameters
@@ -44,10 +44,12 @@
 
 ## Evaluation of learning resources
 
-**✍ YOUR TURN.** Be honest. For each resource you used, say what it was good for and where it let you down. Examples
-of what to cover: the Node.js `node:test` documentation, the Selenium JavaScript docs, GitHub Actions docs, an AI
-assistant. Mention at least one thing that was wrong, outdated or unhelpful.
+- **AI assistant.** Fast at structure (CI file, Selenium test, document outlines) and at reading error output. Wrong or unverified on details: a test command with a directory argument that Node rejected, a coverage option that seemed to work but printed nothing, and two document statements the code did not support. Every one of those was caught by running the command or checking the code.
+- **Real tool output.** The most reliable resource. The empty coverage table, the type errors in my mocks and the corrupted install each taught more than any explanation.
+- **Limit of this evaluation.** I did not compare against GitHub Copilot hands-on, and the CI workflow has not run on GitHub yet, so I cannot judge it.
 
 ## What I would do differently
 
-**✍ YOUR TURN.**
+- Measure coverage over the whole source tree from the start, so untested modules cannot hide.
+- Open each pull request as soon as its branch exists, so review history accrues while I work, not after.
+- Never share a dependency folder between working copies.

@@ -25,8 +25,8 @@ platform administration console.
 **Technology:** Next.js (App Router) and React, Tailwind, Drizzle ORM on Neon Postgres, Neon Auth, the Claude API.
 
 **What is complete and what is not** is stated plainly in section 10. In short, the engineering practices and tests are
-in place and passing locally, while the pull-request review history, a first green GitHub Actions run, and the
-learning-log reflections still depend on the author.
+in place and passing locally, while the pull-request review history and a first green GitHub Actions run still depend on
+GitHub, and the learning log and essay are drafted from what happened and need the author to confirm them as their own.
 
 ---
 
@@ -381,8 +381,8 @@ _(Insert screenshots of the PR list, a PR conversation with a review, and the Ac
 
 ## 8. New tool or technique learned independently
 
-> **✍ Confirm or change this section.** I wrote it for the option that matches what is in the repository. If you
-> choose a different tool, rewrite it; the brief wants your reason, a comparison with an alternative, and real use.
+> *Draft for the author to confirm.* It is written for the option that matches what is in the repository. If a
+> different tool was chosen, rewrite it; the brief wants a reason, a comparison with an alternative, and real use.
 
 **Chosen: AI-assisted development with Claude Code**, one of the categories listed in the brief.
 
@@ -396,8 +396,8 @@ failing tests to be committed before any implementation, which is how the red an
 
 **Comparison with an alternative.** GitHub Copilot, which suggests code inline while typing. An agent can read the
 whole repository, run commands and commit, which suited a multi-file refactor and a test-first cycle. Inline
-suggestion is faster for single lines but does not run the tests or see the failure. _(✍ say whether you tried
-Copilot yourself; if you did not, say the comparison is based on documentation.)_
+suggestion is faster for single lines but does not run the tests or see the failure. The comparison is based on
+how the two work, not on hands-on use of Copilot.
 
 **What had to be checked by hand.** An agent's output is not evidence by itself. Examples from this project: the
 first coverage run reported nothing because `node_modules` was half-installed; type errors appeared in the test file
@@ -436,8 +436,8 @@ the viva and the use is stated.
 | Feature branches, meaningful commits, README | Done |
 | Merge conflict with resolution | Done (real, documented) |
 | Pull requests (one accepted, one rejected or revised) | **Not done**; needs GitHub |
-| New self-taught tool | Section 8 is a proposal that needs the author's confirmation |
-| Learning log and reflection essay | Facts filled in; the author's own reflections still to be written |
+| New self-taught tool | Section 8, drafted for AI-assisted development; the author must confirm it |
+| Learning log and reflection essay | Written (section 12 and `06-learning-log.md`) as drafts from real events; the author must read, edit and own them |
 | Next.js version | The app is on 16.4.0, which a security notice flagged; a separate `chore/next-16.4.6-security` branch exists and has not been merged |
 
 **Known weaknesses in the application** (not fixed in this lab): the data-isolation check in NFR-2 was spot-checked, not
@@ -462,7 +462,7 @@ npm run test:e2e          # in another terminal; needs Chrome installed
 
 ### B. Supporting documents in the repository
 
-`docs/engineering/01-requirements.md` through `06-learning-log.md`, `README.md`, `.github/workflows/ci.yml`,
+`docs/engineering/01-requirements.md` through `07-reflection-essay.md`, `README.md`, `.github/workflows/ci.yml`,
 `e2e/smoke.test.mjs`, `lib/sms/sender.ts`, `lib/sms/sender.test.ts`.
 
 ### C. Screenshots to add before submitting
@@ -472,3 +472,52 @@ npm run test:e2e          # in another terminal; needs Chrome installed
 3. `git log --graph` showing the merge
 4. The attendance, fees and exams screens
 5. Terminal output of `npm test` and `npm run test:e2e`
+
+---
+
+## 12. Reflection essay
+
+I came to this lab with a project that already worked. Acadify had a dozen modules and a database, but when I measured
+it against the brief it was missing most of what the course teaches. There was no continuous integration, no browser
+test, no mocks, no coverage figure and no written requirements, and the Git history showed features but no engineering
+process. My first decision was to stop adding features and use the project to practise the techniques instead.
+
+**The technical decision.** The most useful change was making the SMS-sending code testable. The function that decides
+whether an institute can afford to send messages, and charges it only for what was delivered, imported the database and
+the SMS gateway directly. It could not be tested without a live Postgres database and a paid gateway account. I rewrote
+it as a factory that receives those dependencies, so a test can pass in mocks. I wrote nine tests first and committed
+them failing, then wrote the code until they passed, then connected the real database and gateway. The red and green
+commits are separate, so the history proves the order. I chose dependency injection over mocking the imports because an
+explicit interface documents what the function needs and the compiler checks it, whereas import mocking depends on the
+test runner and fails silently when something is renamed.
+
+For the tool beyond the sessional I used AI-assisted development with an agent. That choice was partly an honest
+admission: most of the project was written that way. What I had to learn was how to direct and check it, for example by
+asking for failing tests before any implementation, and by refusing to accept claims I could not verify.
+
+**Challenges.** Almost every step went wrong at least once, and the lessons came from those failures. The test runner
+could not load files that import a server-only module until I found the condition flag the project's own scripts
+already used. My first coverage run printed an empty table, which I nearly reported as one hundred percent; the cause
+was a half-finished package installation, not good tests. Passing tests were not enough either: the type checker later
+rejected my mock functions, so a green suite did not mean a correct project. Installing one dependency through a
+shared `node_modules` link stalled for twenty minutes and left a corrupted install, which taught me not to share
+dependency folders between working copies. Even the merge conflict, which I wanted for the brief, taught something: two
+branches edited the same few lines of the README for unrelated reasons, and resolving it meant deciding what each side
+was for, not just deleting markers.
+
+The most important lesson was about honesty in measurement. The coverage report says about ninety-three percent, but it
+only counts files that tests load. The fee code, the server actions and every screen have no tests and do not appear,
+so the real figure for the whole application is much lower. I wrote that into the report instead of quoting the flattering
+number.
+
+**Evaluating my resources.** An AI assistant was fast at producing structure, such as the CI file, the Selenium test
+and the document outlines, and it was good at reading error output. It was unreliable on details of tools I had not
+checked: its first test command used a directory argument that Node did not accept, a coverage option that appeared to
+work but reported nothing, and two statements in my drafts that the code did not support. Running everything and
+reading the real output was a better teacher than any explanation. The honest limit of my evaluation is that the CI
+workflow has not yet run on GitHub, so I cannot claim it works.
+
+**Next skill.** The gap this project exposed is that my tests stop at the database boundary. The next thing I will learn
+is integration testing against a throwaway database branch, so the fee and attendance queries can be tested for real
+without touching production data. After that I would add measured coverage across the whole source tree, so the
+number cannot flatter me again.
