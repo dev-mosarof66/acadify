@@ -465,13 +465,50 @@ npm run test:e2e          # in another terminal; needs Chrome installed
 `docs/engineering/01-requirements.md` through `07-reflection-essay.md`, `README.md`, `.github/workflows/ci.yml`,
 `e2e/smoke.test.mjs`, `lib/sms/sender.ts`, `lib/sms/sender.test.ts`.
 
-### C. Screenshots to add before submitting
+### C. Screenshots
 
-1. GitHub pull-request list and one PR with a review and a revision
-2. A green GitHub Actions run, with the coverage table on the summary
-3. `git log --graph` showing the merge
-4. The attendance, fees and exams screens
-5. Terminal output of `npm test` and `npm run test:e2e`
+All were captured on 2 December 2026 from the real repository and the real running app. The terminal images are
+renderings of the actual command output, not edited text.
+
+**C.1 Unit tests.** `npm test`: the nine SMS sender tests, then the total of 115 passing and 0 failing.
+
+![npm test output](screenshots/01-unit-tests.png)
+
+**C.2 Coverage.** `npm run test:coverage`. Remember that only files the tests load appear in this table.
+
+![coverage table](screenshots/02-coverage.png)
+
+**C.3 Git history.** `git log --graph` showing the red, green and refactor commits, and the merge of
+`docs/engineering-docs` into `ci/github-actions`.
+
+![git graph](screenshots/03-git-graph.png)
+
+**C.4 GitHub commits.** The `ci/github-actions` branch on GitHub. The red cross on the two newest commits is a
+**Vercel preview deployment** that failed, not GitHub Actions; the Actions workflow only runs on pull requests and
+pushes to `main`, so it has not run yet.
+
+![GitHub commits page](screenshots/04-github-commits.png)
+
+**C.5 GitHub branches.** The four lab branches are on `origin`. No pull request exists for them yet; the one pull
+request shown on the right (#3) is the earlier security-update branch.
+
+![GitHub branches page](screenshots/05-github-branches.png)
+
+**C.6 The app, sign-in page**, served locally in development mode (the orange badge is the Next.js dev overlay), as exercised by the Selenium test.
+
+![sign-in page](screenshots/06-app-login.png)
+
+**C.7 Access gate.** A signed-out request to `/dashboard` or `/admin` is answered with a 307 redirect to `/login`.
+
+![dashboard redirect](screenshots/07-app-dashboard-redirect.png)
+
+**C.8 Selenium run.** `npm run test:e2e` against the local app, all five checks passing.
+
+![selenium output](screenshots/08-selenium.png)
+
+**Not included, and why.** Screenshots of the attendance, fees and exam screens need a signed-in session and a real
+database, and the lab setup uses placeholder credentials, so they were not captured. Screenshots of a pull request
+with a review and of a green GitHub Actions run cannot exist until the pull requests are opened. Add them when they do.
 
 ---
 
