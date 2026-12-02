@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Acadify
 
-## Getting Started
+[![CI](https://github.com/dev-mosarof66/acadify/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-mosarof66/acadify/actions/workflows/ci.yml)
 
-First, run the development server:
+An institute management platform for schools, coaching centres and madrasahs in Bangladesh. One sign-in gives a
+principal, accountant, teacher, student or guardian the part of the system they need: attendance with one-click SMS
+to guardians of absent students, fees and dues, exams with GPA and Qawmi grading, Hifz progress, boarding meals,
+fund tracking, lecture sheets, and an AI exam studio that drafts question papers from the national textbook.
+
+Built with Next.js (App Router), React, Tailwind, Drizzle ORM on Neon Postgres, Neon Auth, and the Claude API.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+# create .env.local with DATABASE_URL, NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET
+npm run db:migrate
+npm run db:seed -- --sample   # subscription plans plus sample data
+npm run dev                   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Optional keys: `ANTHROPIC_API_KEY` (AI exam studio), `BREVO_API_KEY` (email), `SMS_PROVIDER` and `SMS_API_KEY` (SMS).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Check it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests, offline (database, SMS gateway and settings are mocked) |
+| `npm run test:coverage` | The same, with a coverage table |
+| `npm run test:e2e` | Selenium browser tests against a running app (`E2E_BASE_URL`, default `http://localhost:3100`) |
 
-## Learn More
+## Project layout
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/                 Next.js routes: (marketing), (auth), (dashboard) for institutes, (super-admin), api
+components/          UI components
+lib/<module>/        One folder per module: fees, exams, institute, sms, auth, ai, kb, hifz, boarding, funds ...
+lib/sms/sender.ts    SMS rules with injected dependencies (unit-tested)
+lib/sms/send.ts      Wires the real gateway and database into the sender
+drizzle/             SQL migrations
+e2e/                 Selenium tests
+docs/engineering/    Requirements, process model, patterns and UML, testing, Git workflow, learning log
+.docs/               Original architecture and build plan
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+To add a module, create `lib/<module>/` for queries and actions, a route under `app/(dashboard)/dashboard/`, a
+permission in `lib/auth/rbac.ts`, and a migration in `drizzle/`. To add an SMS gateway, implement the `SmsProvider`
+interface in `lib/sms/provider.ts` and register it.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Engineering documentation
 
-## Deploy on Vercel
+1. [Requirements and user stories](docs/engineering/01-requirements.md)
+2. [Process model and prototype](docs/engineering/02-process-model.md)
+3. [Design patterns and UML](docs/engineering/03-design-patterns.md)
+4. [Testing and coverage](docs/engineering/04-testing.md)
+5. [Git workflow](docs/engineering/05-git-workflow.md)
+6. [Learning log](docs/engineering/06-learning-log.md)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Contributing
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Branch names: `feature/<thing>`, `fix/<thing>`, `docs/<thing>`, `ci/<thing>`, `chore/<thing>`.
+Commit messages say what changed and why, in the imperative (`Attendance: one-click SMS to absent guardians`).
+Every change goes through a pull request. New business rules are written test-first. CI must pass before merging.

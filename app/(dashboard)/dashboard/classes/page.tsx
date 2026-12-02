@@ -5,6 +5,7 @@ import { ClassesBoard, NewClassButton } from "@/components/dashboard/classes-boa
 import { PageHeader } from "@/components/super-admin/ui";
 import { requireInstituteMember } from "@/lib/auth/session";
 import { getClasses } from "@/lib/institute/queries";
+import { presetsFor } from "@/lib/institute/presets";
 
 export const metadata = { title: "Classes" };
 
@@ -19,7 +20,7 @@ async function Classes() {
         description={classes.length ? `${classes.length} classes · ${students.toLocaleString("en-IN")} students` : "Set up the classes and sections your institute teaches"}
         actions={<NewClassButton />}
       />
-      <ClassesBoard classes={classes} />
+      <ClassesBoard classes={classes} presets={presetsFor(viewer.active.instituteType).map((p) => ({ key: p.key, title: p.title, count: p.classes.length }))} />
     </>
   );
 }

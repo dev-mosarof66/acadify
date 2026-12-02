@@ -1,0 +1,11 @@
+{
+  "included": 246,
+  "held": 0,
+  "excluded": 19,
+  "exercises": 39,
+  "reasons": {
+    "picture description written by the parser": 17,
+    "learning outcomes, not content": 1,
+    "left out by a reviewer": 1
+  }
+}
