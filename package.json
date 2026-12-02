@@ -17,7 +17,8 @@
     "kb:search": "tsx --conditions react-server scripts/kb-search.mts",
     "kb:eval": "tsx --conditions react-server scripts/kb-eval.mts",
     "test": "node --conditions=react-server --import tsx --test \"lib/**/*.test.ts\"",
-    "test:coverage": "node --conditions=react-server --import tsx --test --experimental-test-coverage --test-coverage-include=\"lib/**/*.ts\" --test-coverage-exclude=\"lib/**/*.test.ts\" \"lib/**/*.test.ts\""
+    "test:coverage": "node --conditions=react-server --import tsx --test --experimental-test-coverage --test-coverage-include=\"lib/**/*.ts\" --test-coverage-exclude=\"lib/**/*.test.ts\" \"lib/**/*.test.ts\"",
+    "test:e2e": "node --test e2e/smoke.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",
@@ -55,6 +56,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.0",
+    "selenium-webdriver": "^4.54.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"
