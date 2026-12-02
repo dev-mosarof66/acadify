@@ -137,7 +137,7 @@ The running application is the prototype. The flow for the headline automation (
  "2 sent, 0 failed"   or   "Not enough credit: 3 needed, 2 left"
 ```
 
-_(Insert screenshots of the real attendance and fees screens here.)_
+The real attendance screen, with the "SMS 2 guardians" button from this flow, is in appendix C.11.
 
 ---
 
@@ -379,8 +379,9 @@ The brief needs at least one accepted pull request and one rejected or revised o
 | #6 `ci/github-actions` | github.com/dev-mosarof66/acadify/pull/6 | Open | **Revised after a failing CI run**: the first run failed in the build step, the fix was pushed as `5e77109`, the second run passed. |
 
 **What is and is not evidence.** The merged #1 and #2 are accepted pull requests. #6 shows a real revision driven by CI
-feedback. No person has yet reviewed #4, #5 or #6, so there is no human review comment to quote; a classmate or
-instructor commenting on #5 would supply one. Nothing has been merged since the lab work began.
+feedback. No person has yet reviewed #4, #5 or #6, so there is no human review comment to quote. #5 has an AI review, clearly
+labelled, written by Claude and posted through the owner's account; a classmate or instructor commenting on #5 would
+supply a human one. Nothing has been merged since the lab work began.
 
 ---
 
@@ -520,6 +521,10 @@ security-update branch; the pull requests for these branches were opened afterwa
 
 ![PR 6, CI and docs](screenshots/09-github-pr6.png)
 
+PR #5 with the AI review. It is labelled "AI REVIEW. NOT A HUMAN REVIEW" and was posted through the repository owner's GitHub account, so it shows under their username. It is not a substitute for a person's review.
+
+![PR 5 with the AI review](screenshots/12-github-pr5-ai-review.png)
+
 **C.10 GitHub Actions.** The list of runs, the first run (failed at the build step) and the second run (both jobs
 green) after the fix.
 
@@ -529,8 +534,40 @@ green) after the fix.
 
 ![Actions second run, green](screenshots/10-github-actions-green-run.png)
 
-**Not included, and why.** Screenshots of the attendance, fees and exam screens need a signed-in session and a real
-database, and the lab setup uses placeholder credentials, so they were not captured. There is also no screenshot of a
+**C.11 The application, signed in as test users.** Two temporary test accounts (a teacher and an accountant) in a
+temporary institute called "LAB TEST Model School", with ten invented students. Nothing here is real data. The test
+institute and both accounts were deleted afterwards, so the pages cannot be reproduced without recreating them. The
+orange badge at the bottom left is the Next.js development overlay.
+
+Teacher overview.
+
+![dashboard overview](screenshots/13-dashboard-home.png)
+
+Students.
+
+![students](screenshots/14-students.png)
+
+Attendance: the sections for today, then the sheet for Class 8 A with two absent, one late, and the "SMS 2 guardians"
+button (user story US-1).
+
+![attendance sections](screenshots/15-attendance.png)
+
+![attendance sheet](screenshots/15b-attendance-sheet.png)
+
+Exams: the exam, then the results table. Lamia Sultana failed Mathematics (28), so her result is F with GPA 0.00 and no
+position, and the others are ranked by GPA then total, exactly the rules tested in `lib/exams/grading.test.ts`.
+
+![exam](screenshots/16b-exam-results.png)
+
+![results and merit list](screenshots/16c-exam-merit-list.png)
+
+Fees, signed in as the accountant: the overview (7 payments, 4 students owing), then the dues list.
+
+![fees overview](screenshots/17-fees.png)
+
+![fee dues](screenshots/18-fee-dues.png)
+
+**Not included, and why.** There is no screenshot of a
 human review comment, because no person has reviewed the pull requests yet. The red cross from Vercel on the pushed
 branches is a separate deployment check that fails and is not part of the lab CI.
 
