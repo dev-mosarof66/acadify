@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, BookOpenText, BookMarked, FileText, GraduationCap, House, LayoutDashboard, ListChecks, School, Sparkles, UserRound, UserRoundCog, Users, Utensils, Wallet } from "lucide-react";
+import { Award, HandHeart,BookOpenText, BookMarked, FileText, GraduationCap, House, LayoutDashboard, ListChecks, School, Sparkles, UserRound, UserRoundCog, Users, Utensils, Wallet } from "lucide-react";
 
 import logoImg from "@/assets/logo.png";
 import {
@@ -42,7 +42,13 @@ const NAV_GROUPS: { label?: string; items: NavItem[] }[] = [
       { title: "Lecture sheets", href: "/dashboard/sheets", icon: FileText, permission: "sheets:read" },
     ],
   },
-  { label: "Finance", items: [{ title: "Fees", href: "/dashboard/fees", icon: Wallet, permission: "fees:read" }] },
+  {
+    label: "Finance",
+    items: [
+      { title: "Fees", href: "/dashboard/fees", icon: Wallet, permission: "fees:read" },
+      { title: "Lillah & Yateem", href: "/dashboard/funds", icon: HandHeart, permission: "fees:read" },
+    ],
+  },
   {
     label: "Setup",
     items: [

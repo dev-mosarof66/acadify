@@ -893,3 +893,31 @@ export const mealLogs = pgTable(
   },
   (t) => [uniqueIndex("meal_logs_student_date_idx").on(t.studentId, t.date), index("meal_logs_institute_date_idx").on(t.instituteId, t.date)]
 );
+
+/* ---------------------------------------------------------------- sponsorship */
+
+export const sponsorshipKind = pgEnum("sponsorship_kind", ["lillah", "yateem", "zakat"]);
+
+/** A student whose costs are covered by a fund or a donor (Lillah boarding, Yateem stipend, Zakat). */
+export const sponsorships = pgTable(
+  "sponsorships",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    instituteId: uuid("institute_id")
+      .notNull()
+      .references(() => institutes.id, { onDelete: "cascade" }),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    kind: sponsorshipKind("kind").notNull(),
+    /** Who pays: a named donor or a general fund. Empty when anonymous. */
+    donor: text("donor").notNull().default(""),
+    /** Taka per month the fund gives toward this student. */
+    monthlyAmount: integer("monthly_amount").notNull().default(0),
+    note: text("note").notNull().default(""),
+    startedOn: date("started_on").notNull().defaultNow(),
+    endedOn: date("ended_on"),
+    ...timestamps,
+  },
+  (t) => [index("sponsorships_institute_idx").on(t.instituteId, t.endedOn), index("sponsorships_student_idx").on(t.studentId)]
+);
