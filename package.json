@@ -12,7 +12,13 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx scripts/seed.ts",
     "admin:create": "tsx scripts/create-super-admin.ts",
-    "email:setup": "tsx scripts/setup-email-provider.ts"
+    "email:setup": "tsx scripts/setup-email-provider.ts",
+    "kb:embed": "tsx --conditions react-server scripts/kb-embed.mts",
+    "kb:search": "tsx --conditions react-server scripts/kb-search.mts",
+    "kb:eval": "tsx --conditions react-server scripts/kb-eval.mts",
+    "test": "node --conditions=react-server --import tsx --test \"lib/**/*.test.ts\"",
+    "test:coverage": "node --conditions=react-server --import tsx --test --experimental-test-coverage --test-coverage-include=\"lib/**/*.ts\" --test-coverage-exclude=\"lib/**/*.test.ts\" \"lib/**/*.test.ts\"",
+    "test:e2e": "node --test e2e/smoke.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",
@@ -31,6 +37,7 @@
     "pdf-lib": "^1.17.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-qr-code": "^2.2.0",
     "recharts": "^3.8.0",
     "server-only": "^0.0.1",
     "shadcn": "^4.21.5",
@@ -38,6 +45,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@huggingface/transformers": "^4.3.1",
     "@tailwindcss/turbopack": "^4",
     "@types/katex": "^0.16.8",
     "@types/node": "^20",
@@ -48,6 +56,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.0",
+    "selenium-webdriver": "^4.54.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"

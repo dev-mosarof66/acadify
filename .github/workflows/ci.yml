@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests and coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Every lib/**/*.test.ts, offline: the database, SMS gateway and settings are mocked.
+      - name: Run tests with coverage
+        run: npm run test:coverage | tee coverage.txt
+
+      - name: Show the coverage table on the run page
+        if: always()
+        run: |
+          echo '## Test coverage' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/start of coverage report/,/end of coverage report/p' coverage.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  e2e:
+    name: Selenium smoke test
+    runs-on: ubuntu-latest
+    needs: unit
+    env:
+      # Dummy values: the smoke test only opens pages that need no real database or auth service.
+      DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+      NEON_AUTH_BASE_URL: https://auth.invalid
+      NEON_AUTH_COOKIE_SECRET: ci-only-secret-ci-only-secret-0123456789
+      VERCEL: "1" # keeps the textbook worker from starting
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # A production build pre-renders pages that query the database (for example /admin/plans), and CI has
+      # no database, so the smoke test runs against the dev server. The dev server can stop once on its first
+      # start to show an upgrade notice, hence the single retry.
+      - name: Start the app
+        run: |
+          (npm run dev -- --port 3100 > dev.log 2>&1 || npm run dev -- --port 3100 >> dev.log 2>&1) &
+          npx --yes wait-on http-get://localhost:3100/login --timeout 180000
+
+      # The dev server compiles each page on first request; visit them once so the browser test is not slow.
+      - name: Warm up the pages
+        run: |
+          for path in /login /privacy /dashboard /admin; do
+            curl -s -o /dev/null --max-time 120 "http://localhost:3100$path" || true
+          done
+
+      # Chrome is preinstalled on GitHub's Ubuntu runners; Selenium Manager fetches the matching driver.
+      - name: Run the Selenium tests
+        run: npm run test:e2e
+        env:
+          E2E_BASE_URL: http://localhost:3100

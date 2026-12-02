@@ -404,6 +404,8 @@ export const students = pgTable(
     address: text("address").notNull().default(""),
     /** Object key of the photo in the private files bucket. */
     photoKey: text("photo_key"),
+    /** Lives at the institute's boarding (madrasah); their meals are counted daily. */
+    isBoarder: boolean("is_boarder").notNull().default(false),
     status: studentStatus("status").notNull().default("active"),
     admittedOn: date("admitted_on").notNull().defaultNow(),
     ...timestamps,
@@ -867,4 +869,55 @@ export const questionBankItems = pgTable(
     ...timestamps,
   },
   (t) => [index("question_bank_institute_subject_idx").on(t.instituteId, t.subjectId)]
+);
+
+/* ---------------------------------------------------------------- boarding */
+
+/** One boarder's meals for a day (madrasah matbakh). A missing row means no meals were recorded. */
+export const mealLogs = pgTable(
+  "meal_logs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    instituteId: uuid("institute_id")
+      .notNull()
+      .references(() => institutes.id, { onDelete: "cascade" }),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    date: date("date").notNull(),
+    breakfast: boolean("breakfast").notNull().default(false),
+    lunch: boolean("lunch").notNull().default(false),
+    dinner: boolean("dinner").notNull().default(false),
+    markedBy: text("marked_by").notNull(),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("meal_logs_student_date_idx").on(t.studentId, t.date), index("meal_logs_institute_date_idx").on(t.instituteId, t.date)]
+);
+
+/* ---------------------------------------------------------------- sponsorship */
+
+export const sponsorshipKind = pgEnum("sponsorship_kind", ["lillah", "yateem", "zakat"]);
+
+/** A student whose costs are covered by a fund or a donor (Lillah boarding, Yateem stipend, Zakat). */
+export const sponsorships = pgTable(
+  "sponsorships",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    instituteId: uuid("institute_id")
+      .notNull()
+      .references(() => institutes.id, { onDelete: "cascade" }),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    kind: sponsorshipKind("kind").notNull(),
+    /** Who pays: a named donor or a general fund. Empty when anonymous. */
+    donor: text("donor").notNull().default(""),
+    /** Taka per month the fund gives toward this student. */
+    monthlyAmount: integer("monthly_amount").notNull().default(0),
+    note: text("note").notNull().default(""),
+    startedOn: date("started_on").notNull().defaultNow(),
+    endedOn: date("ended_on"),
+    ...timestamps,
+  },
+  (t) => [index("sponsorships_institute_idx").on(t.instituteId, t.endedOn), index("sponsorships_student_idx").on(t.studentId)]
 );
