@@ -387,9 +387,6 @@ supply a human one. Nothing has been merged since the lab work began.
 
 ## 8. New tool or technique learned independently
 
-> *Draft for the author to confirm.* It is written for the option that matches what is in the repository. If a
-> different tool was chosen, rewrite it; the brief wants a reason, a comparison with an alternative, and real use.
-
 **Chosen: AI-assisted development with Claude Code**, one of the categories listed in the brief.
 
 **Reason.** The whole project was built with an AI coding agent (the repository contains `AGENTS.md` and a `.claude/`
